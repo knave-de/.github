@@ -1,0 +1,28 @@
+name: Check Knave Dependencies
+description: Validate Knave dependency pinning rules for CI, nightly, and stable releases
+inputs:
+  channel:
+    description: Release/check channel (ci, nightly, or stable)
+    required: true
+  manifest:
+    description: Path to Cargo.toml
+    required: false
+    default: Cargo.toml
+  lockfile:
+    description: Path to Cargo.lock
+    required: false
+    default: Cargo.lock
+runs:
+  using: composite
+  steps:
+    - name: Run dependency policy check
+      shell: bash
+      env:
+        CHANNEL: ${{ inputs.channel }}
+        MANIFEST: ${{ inputs.manifest }}
+        LOCKFILE: ${{ inputs.lockfile }}
+      run: |
+        python3 -B "${{ github.action_path }}/check-dependencies.py" \
+          --channel "$CHANNEL" \
+          --manifest "$MANIFEST" \
+          --lockfile "$LOCKFILE"
