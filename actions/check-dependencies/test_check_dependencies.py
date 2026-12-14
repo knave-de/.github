@@ -46,8 +46,49 @@ class DependencyPolicyTests(unittest.TestCase):
         )
         self.assertEqual(check_dependencies.validate_manifest(manifest, lock, "ci", "knave-welcome"), [])
         self.assertEqual(check_dependencies.validate_manifest(manifest, lock, "nightly", "knave-welcome"), [])
-        stable_errors = check_dependencies.validate_manifest(manifest, lock, "stable", "knave-welcome")
+        stable_errors = check_dependencies.validate_manifest(
+            manifest,
+            lock,
+            "stable",
+            "knave-welcome",
+            has_remote_stable_tags=lambda _: True,
+        )
         self.assertTrue(stable_errors)
+
+    def test_pinned_rev_config_allowed_on_stable_only_before_upstream_tags_exist(self):
+        manifest = {
+            "package": {"name": "knave-welcome"},
+            "dependencies": {
+                "knave-ui": "0.0.2",
+                "knave-config": {
+                    "git": "https://github.com/knave-de/knave.git",
+                    "rev": SHA_A,
+                },
+            },
+        }
+        lock = make_lock(
+            "registry+https://github.com/rust-lang/crates.io-index",
+            f"git+https://github.com/knave-de/knave.git?rev={SHA_A}#{SHA_A}",
+        )
+        self.assertEqual(
+            check_dependencies.validate_manifest(
+                manifest,
+                lock,
+                "stable",
+                "knave-welcome",
+                has_remote_stable_tags=lambda _: False,
+            ),
+            [],
+        )
+        self.assertTrue(
+            check_dependencies.validate_manifest(
+                manifest,
+                lock,
+                "stable",
+                "knave-welcome",
+                has_remote_stable_tags=lambda _: True,
+            )
+        )
 
     def test_crates_io_ui_and_stable_tag_config_pass_all_channels(self):
         manifest = {
@@ -90,7 +131,15 @@ class DependencyPolicyTests(unittest.TestCase):
         )
         self.assertEqual(check_dependencies.validate_manifest(manifest, lock, "ci", "knave-welcome"), [])
         self.assertEqual(check_dependencies.validate_manifest(manifest, lock, "nightly", "knave-welcome"), [])
-        self.assertTrue(check_dependencies.validate_manifest(manifest, lock, "stable", "knave-welcome"))
+        self.assertTrue(
+            check_dependencies.validate_manifest(
+                manifest,
+                lock,
+                "stable",
+                "knave-welcome",
+                has_remote_stable_tags=lambda _: False,
+            )
+        )
 
     def test_branch_path_short_rev_and_prerelease_ui_are_rejected(self):
         lock = make_lock(

@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
@@ -64,13 +66,46 @@ def find_locked_packages(lock_data: dict, package_name: str) -> list[dict]:
     ]
 
 
+def remote_has_stable_tags(git_url: str) -> bool:
+    """Return True if git_url advertises any vX.Y.Z tag; fail closed on errors."""
+    try:
+        proc = subprocess.run(
+            ["git", "ls-remote", "--tags", "--refs", git_url, "refs/tags/v*"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return True
+    if proc.returncode != 0:
+        return True
+    for line in proc.stdout.splitlines():
+        parts = line.split("\t", 1)
+        if len(parts) != 2:
+            continue
+        ref = parts[1].strip()
+        if ref.startswith("refs/tags/") and STABLE_TAG_RE.fullmatch(ref[len("refs/tags/") :]):
+            return True
+    return False
+
+
 def validate_manifest(
     manifest: dict,
     lock_data: dict,
     channel: str,
     root_package_name: str | None = None,
+    has_remote_stable_tags: Callable[[str], bool] = remote_has_stable_tags,
 ) -> list[str]:
     errors: list[str] = []
+    stable_tag_cache: dict[str, bool] = {}
+
+    def check_remote(url: str) -> bool:
+        key = normalize_git_base(url)
+        if key not in stable_tag_cache:
+            stable_tag_cache[key] = has_remote_stable_tags(url)
+        return stable_tag_cache[key]
+
     deps = collect_dependencies(manifest)
 
     for section, dep_name, spec in deps:
@@ -137,7 +172,17 @@ def validate_manifest(
                         f"[{section}] {pkg_name}: stable release requires crates.io version, not git"
                     )
                     continue
-                if rev is not None or not isinstance(tag, str) or not STABLE_TAG_RE.fullmatch(tag):
+                if tag is not None:
+                    if rev is not None or not isinstance(tag, str) or not STABLE_TAG_RE.fullmatch(tag):
+                        errors.append(
+                            f"[{section}] {pkg_name}: stable release requires an immutable vX.Y.Z Git tag (got tag={tag!r}, rev={rev!r})"
+                        )
+                        continue
+                elif rev is not None and not check_remote(str(git_url)):
+                    print(
+                        f"note: [{section}] {pkg_name}: allowing pinned rev {rev} because {git_url} has no vX.Y.Z tags yet"
+                    )
+                else:
                     errors.append(
                         f"[{section}] {pkg_name}: stable release requires an immutable vX.Y.Z Git tag (got tag={tag!r}, rev={rev!r})"
                     )
