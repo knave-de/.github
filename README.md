@@ -22,6 +22,13 @@ The initial overview focuses on the current workspace. It presents that workspac
 
 A later overview mode may show all workspaces that contain windows. The first implementation focuses on the current workspace.
 
+## Releases and shared CI
+
+The organization's shared workflows, reusable dependency policy action, and
+canonical dependency graph live in this repository. See
+[docs/release-pipeline.md](docs/release-pipeline.md) for the dependency tree,
+release order, pinning rules, and current release blockers.
+
 ## Project status
 
 Knave is evolving. This README describes the project's design direction; it does not imply that every behavior described here is already implemented.
