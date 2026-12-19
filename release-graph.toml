@@ -1,0 +1,103 @@
+# Canonical dependency and release graph for the knave-de organization.
+# Enforced by actions/check-dependencies and documented in docs/release-pipeline.md.
+schema = 1
+
+[[repositories]]
+id = ".github"
+github = "knave-de/.github"
+kind = "automation"
+provides = []
+consumes = []
+tracks = []
+
+[[repositories]]
+id = "knave-ui"
+github = "knave-de/knave-ui"
+kind = "ui-toolkit"
+provides = [
+    { name = "knave-ui", kind = "crate", distribution = "crates.io" },
+    { name = "knave-renderer", kind = "crate", distribution = "crates.io", requires = ["knave-ui"] },
+    { name = "knave-app", kind = "crate", distribution = "crates.io", requires = ["knave-ui", "knave-renderer"] },
+]
+consumes = []
+tracks = []
+
+[[repositories]]
+id = "knave"
+github = "knave-de/knave"
+kind = "desktop"
+provides = [
+    { name = "knave", kind = "binary", distribution = "github-release" },
+    { name = "knave-apps", kind = "crate", distribution = "git" },
+    { name = "knave-capture-protocol", kind = "crate", distribution = "git" },
+    { name = "knave-config", kind = "crate", distribution = "git" },
+    { name = "knave-desktop-api", kind = "crate", distribution = "git" },
+    { name = "knave-icons", kind = "crate", distribution = "git" },
+    { name = "knave-portal-api", kind = "crate", distribution = "git" },
+    { name = "knave-session", kind = "crate", distribution = "git" },
+    { name = "knave-shell", kind = "crate", distribution = "git" },
+    { name = "knave-shell-ui", kind = "crate", distribution = "git" },
+    { name = "knave-wayland", kind = "crate", distribution = "git" },
+    { name = "knavectl", kind = "crate", distribution = "git" },
+    { name = "villain", kind = "crate", distribution = "git" },
+]
+consumes = ["knave-ui", "knave-renderer"]
+tracks = []
+
+[[repositories]]
+id = "knave-files"
+github = "knave-de/knave-files"
+kind = "application"
+provides = [
+    { name = "knave-files", kind = "binary", distribution = "github-release" },
+]
+consumes = ["knave-ui", "knave-renderer", "knave-app"]
+tracks = []
+
+[[repositories]]
+id = "knave-notepad"
+github = "knave-de/knave-notepad"
+kind = "application"
+provides = [
+    { name = "knave-notepad", kind = "binary", distribution = "github-release" },
+]
+consumes = ["knave-ui", "knave-renderer", "knave-config"]
+tracks = []
+
+[[repositories]]
+id = "knave-settings"
+github = "knave-de/knave-settings"
+kind = "application"
+provides = [
+    { name = "knave-settings", kind = "binary", distribution = "github-release" },
+]
+consumes = ["knave-ui", "knave-app", "knave-config", "knave-apps"]
+tracks = []
+
+[[repositories]]
+id = "knave-welcome"
+github = "knave-de/knave-welcome"
+kind = "application"
+provides = [
+    { name = "knave-welcome", kind = "binary", distribution = "github-release" },
+]
+consumes = ["knave-ui", "knave-app", "knave-config"]
+tracks = []
+
+[[repositories]]
+id = "xdg-desktop-portal-knave"
+github = "knave-de/xdg-desktop-portal-knave"
+kind = "portal-backend"
+provides = [
+    { name = "xdg-desktop-portal-knave", kind = "binary", distribution = "github-release" },
+]
+consumes = ["knave-capture-protocol", "knave-config", "knave-desktop-api", "knave-portal-api"]
+tracks = []
+
+[[repositories]]
+id = "knave-de.github.io"
+github = "knave-de/knave-de.github.io"
+kind = "documentation"
+provides = []
+consumes = []
+tracks = ["knave-ui", "knave"]
