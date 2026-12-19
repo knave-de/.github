@@ -346,7 +346,7 @@ class DependencyPolicyTests(unittest.TestCase):
             "package": {"name": "knave-notepad"},
             "dependencies": {
                 "knave-ui": "0.0.2",
-                "knave-config": {
+                "knave-apps": {
                     "git": "https://github.com/knave-de/knave.git",
                     "rev": SHA_A,
                 },
@@ -358,7 +358,7 @@ class DependencyPolicyTests(unittest.TestCase):
                 {"name": "knave-notepad", "version": "0.0.1"},
                 {"name": "knave-ui", "version": "0.0.2", "source": "registry+https://github.com/rust-lang/crates.io-index"},
                 {
-                    "name": "knave-config",
+                    "name": "knave-apps",
                     "version": "0.1.0",
                     "source": f"git+https://github.com/knave-de/knave.git?rev={SHA_A}#{SHA_A}",
                 },

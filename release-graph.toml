@@ -61,7 +61,7 @@ kind = "application"
 provides = [
     { name = "knave-notepad", kind = "binary", distribution = "github-release" },
 ]
-consumes = ["knave-ui", "knave-renderer"]
+consumes = ["knave-ui", "knave-renderer", "knave-config"]
 tracks = []
 
 [[repositories]]
