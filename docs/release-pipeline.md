@@ -35,12 +35,12 @@ flowchart TD
 | Repository | Provides | Consumes | Release channel today |
 | --- | --- | --- | --- |
 | `knave-ui` | `knave-ui`, `knave-renderer`, `knave-app` from crates.io | none | Stable `vX.Y.Z`; repo-local workflow publishes crates.io in dependency order |
-| `knave` | `knave` binary and private `knave-*`/`villain` crates from Git | `knave-ui`, `knave-renderer` from crates.io | CI only; private crates are pinned by consumers at one immutable commit |
-| `knave-files` | `knave-files` binary | UI crates from crates.io | Shared app CI/nightly/stable workflows; currently blocked by vendored overrides |
-| `knave-notepad` | `knave-notepad` binary | `knave-ui`, `knave-renderer` from crates.io; `knave-config` from Git | Shared app CI/nightly/stable workflows |
-| `knave-settings` | `knave-settings` binary | `knave-ui`, `knave-app` from crates.io; `knave-config`, `knave-apps` from Git | Shared app CI/nightly/stable workflows |
-| `knave-welcome` | `knave-welcome` binary | `knave-ui`, `knave-app` from crates.io; `knave-config` from Git | Shared app CI/nightly/stable workflows |
-| `xdg-desktop-portal-knave` | portal backend binary | `knave-capture-protocol`, `knave-config`, `knave-desktop-api`, `knave-portal-api` from Git | Repo-local CI; no release automation yet |
+| `knave` | `knave` binary and private `knave-*`/`villain` crates from Git | `knave-ui`, `knave-renderer` from crates.io | Stable `vX.Y.Z` + coordinated dated nightlies for all 6 desktop components |
+| `knave-files` | `knave-files` binary | UI crates from crates.io | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
+| `knave-notepad` | `knave-notepad` binary | `knave-ui`, `knave-renderer` from crates.io; `knave-config` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
+| `knave-settings` | `knave-settings` binary | `knave-ui`, `knave-app` from crates.io; `knave-config`, `knave-apps` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
+| `knave-welcome` | `knave-welcome` binary | `knave-ui`, `knave-app` from crates.io; `knave-config` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
+| `xdg-desktop-portal-knave` | portal backend binary | `knave-capture-protocol`, `knave-config`, `knave-desktop-api`, `knave-portal-api` from Git | Repo-local CI and stable workflows; nightlies built by `knave-de/knave` |
 | `knave-de.github.io` | documentation site | none at build time; tracks UI and desktop releases | Deploys on `master`; version/asset sync is manual |
 | `.github` | shared workflows, actions, graph | none | CI for the policy checker |
 
@@ -61,8 +61,11 @@ flowchart TD
    the portal release needs its own packaging workflow before tagging.
 5. **Sync documentation.** Update `knave-de.github.io` version strings,
    screenshots, and crate links after the UI/core releases, then publish.
-6. **Nightlies** for applications run from `master` through the shared nightly
-   workflow and do not replace tagged releases.
+6. **Nightlies** run centrally from `knave-de/knave` (`.github/workflows/nightly.yml`),
+   building `knave` and all five consumer repos against the same `knave` commit.
+   Each run publishes a permanent dated prerelease (`vX.Y.Z-nightly.YYYYMMDD.N`)
+   and updates the floating `nightly` pointer release (`nightly.toml` only).
+   Per-repo app nightly workflows (`app-nightly.yml`) have been removed.
 
 ## Dependency policy (`check-dependencies.py`)
 
@@ -103,10 +106,10 @@ python3 -B actions/check-dependencies/check-dependencies.py \
   --repository knave-de/knave-settings
 ```
 
-The reusable workflows `app-ci.yml`, `app-nightly.yml`, and `app-release.yml`
-pass `ci`, `nightly`, and `stable` respectively. Other repositories should
-invoke `knave-de/.github/actions/check-dependencies@master` in CI so the graph
-stays authoritative.
+The reusable workflows `app-ci.yml` and `app-release.yml` pass `ci` and
+`stable` respectively. Other repositories should invoke
+`knave-de/.github/actions/check-dependencies@master` in CI so the graph stays
+authoritative.
 
 ## Changing the graph
 
