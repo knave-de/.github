@@ -37,7 +37,7 @@ flowchart TD
 | `knave-ui` | `knave-ui`, `knave-renderer`, `knave-app` from crates.io | none | Stable `vX.Y.Z`; repo-local workflow publishes crates.io in dependency order |
 | `knave` | `knave` binary and private `knave-*`/`villain` crates from Git | `knave-ui`, `knave-renderer` from crates.io | Stable `vX.Y.Z` + coordinated dated nightlies for all 6 desktop components |
 | `knave-files` | `knave-files` binary | UI crates from crates.io | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
-| `knave-notepad` | `knave-notepad` binary | `knave-ui`, `knave-renderer` from crates.io; `knave-config` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
+| `knave-notepad` | `knave-notepad` binary | `knave-ui`, `knave-renderer`, `knave-app` from crates.io; `knave-config` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
 | `knave-settings` | `knave-settings` binary | `knave-ui`, `knave-app` from crates.io; `knave-config`, `knave-apps` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
 | `knave-welcome` | `knave-welcome` binary | `knave-ui`, `knave-app` from crates.io; `knave-config` from Git | Shared app CI and stable workflows; nightlies built by `knave-de/knave` |
 | `xdg-desktop-portal-knave` | portal backend binary | `knave-capture-protocol`, `knave-config`, `knave-desktop-api`, `knave-portal-api` from Git | Repo-local CI and stable workflows; nightlies built by `knave-de/knave` |
