@@ -51,7 +51,7 @@ kind = "application"
 provides = [
     { name = "knave-files", kind = "binary", distribution = "github-release" },
 ]
-consumes = ["knave-ui", "knave-renderer", "knave-app"]
+consumes = ["knave-ui", "knave-renderer", "knave-app", "knave-config"]
 tracks = []
 
 [[repositories]]
@@ -91,7 +91,7 @@ kind = "portal-backend"
 provides = [
     { name = "xdg-desktop-portal-knave", kind = "binary", distribution = "github-release" },
 ]
-consumes = ["knave-capture-protocol", "knave-config", "knave-desktop-api", "knave-portal-api"]
+consumes = ["knave-capture-protocol", "knave-config", "knave-desktop-api", "knave-portal-api", "knave-ui"]
 tracks = []
 
 [[repositories]]
